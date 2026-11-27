@@ -32,7 +32,8 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: true
         },
-
+       
+        //  maintain consistency
         activeLoanCount: {
             type: Number,
             default: 0,
