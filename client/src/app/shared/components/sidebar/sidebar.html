@@ -1,0 +1,57 @@
+<aside class="sidebar">
+
+  @if (user()?.role === 'member') {
+
+    <h3>Member Menu</h3>
+
+    <a
+      routerLink="/member/dashboard"
+      routerLinkActive="active">
+      Dashboard
+    </a>
+
+    <a
+      routerLink="/member/books"
+      routerLinkActive="active">
+      Browse Books
+    </a>
+
+    <a
+      routerLink="/member/loans"
+      routerLinkActive="active">
+      My Loans
+    </a>
+
+  }
+
+  @if (user()?.role === 'librarian') {
+
+    <h3>Librarian Menu</h3>
+
+    <a
+      routerLink="/librarian/dashboard"
+      routerLinkActive="active">
+      Dashboard
+    </a>
+
+    <a
+      routerLink="/librarian/books"
+      routerLinkActive="active">
+      Manage Books
+    </a>
+
+    <a
+      routerLink="/librarian/loans"
+      routerLinkActive="active">
+      Manage Loans
+    </a>
+
+    <a
+      routerLink="/librarian/members"
+      routerLinkActive="active">
+      Manage Members
+    </a>
+
+  }
+
+</aside>

@@ -1,9 +1,99 @@
-<h1>{{ title }}</h1>
+<div class="dashboard">
 
-<p>Welcome to the Library Book Lending System.</p>
+  <div class="page-header">
 
-<p>You are logged in as a Member.</p>
+    <div>
+      <h1>Welcome, {{ user()?.name }}!</h1>
+      <p>Here is your library activity overview.</p>
+    </div>
 
-<button type="button" (click)="onLogout()">
-  Logout
-</button>
+    <button
+      type="button"
+      (click)="loadDashboard()"
+      [disabled]="isLoading()">
+      Refresh
+    </button>
+
+  </div>
+
+  @if (!user()?.isActive) {
+
+    <p class="warning">
+      Your membership is inactive.
+      You can return existing books but cannot borrow new books.
+    </p>
+
+  }
+
+  @if (isLoading()) {
+
+    <p>Loading dashboard...</p>
+
+  } @else if (errorMessage()) {
+
+    <p class="error">{{ errorMessage() }}</p>
+
+  } @else {
+
+    <div class="stats-grid">
+
+      <div class="stat-card blue">
+        <h3>Active Loans</h3>
+        <h2>{{ activeLoans() }}</h2>
+      </div>
+
+      <div class="stat-card green">
+        <h3>Returned Books</h3>
+        <h2>{{ returnedLoans() }}</h2>
+      </div>
+
+      <div class="stat-card red">
+        <h3>Overdue Loans</h3>
+        <h2>{{ overdueLoans() }}</h2>
+      </div>
+
+      <div class="stat-card purple">
+        <h3>Remaining Borrow Limit</h3>
+        <h2>{{ remainingLimit() }}</h2>
+      </div>
+
+    </div>
+
+    @if (overdueLoans() > 0) {
+
+      <p class="warning">
+        You have {{ overdueLoans() }} overdue loan(s).
+        Please return your overdue books.
+      </p>
+
+    }
+
+    @if (activeLoans() >= 3) {
+
+      <p class="warning">
+        You have reached the maximum borrowing limit.
+      </p>
+
+    }
+
+  }
+
+  <div class="quick-actions">
+
+    <h2>Quick Actions</h2>
+
+    <div class="action-links">
+
+      <a routerLink="/member/books">
+        Browse Books
+      </a>
+
+      <a routerLink="/member/loans">
+        My Loans
+      </a>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,215 @@
+<div class="loans-page">
+
+  <div class="page-header">
+
+    <h1>Manage Loans</h1>
+
+    <button
+      type="button"
+      (click)="loadLoans()"
+      [disabled]="isLoading()">
+      Refresh
+    </button>
+
+  </div>
+
+  <!-- Filters -->
+
+  <div class="filters">
+
+    <label for="status">Loan Status</label>
+
+    <select
+      id="status"
+      [(ngModel)]="status"
+      [disabled]="isLoading()">
+
+      <option value="">All Loans</option>
+
+      <option value="active">Active</option>
+
+      <option value="returned">Returned</option>
+
+      <option value="overdue">Overdue</option>
+
+    </select>
+
+    <select
+      [(ngModel)]="limit"
+      [disabled]="isLoading()"
+      aria-label="Loans per page">
+
+      <option [ngValue]="2">2 per page</option>
+
+      <option [ngValue]="5">5 per page</option>
+
+      <option [ngValue]="10">10 per page</option>
+
+      <option [ngValue]="20">20 per page</option>
+
+    </select>
+
+    <button
+      type="button"
+      (click)="applyFilters()"
+      [disabled]="isLoading()">
+      Apply
+    </button>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="resetFilters()"
+      [disabled]="isLoading()">
+      Reset
+    </button>
+
+  </div>
+
+  <!-- Loan Table -->
+
+  @if (isLoading()) {
+
+    <p class="empty">Loading loans...</p>
+
+  } @else if (errorMessage()) {
+
+    <p class="error">{{ errorMessage() }}</p>
+
+  } @else if (loans().length === 0) {
+
+    <p class="empty">No loans found.</p>
+
+  } @else {
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Email</th>
+            <th>Book</th>
+            <th>ISBN</th>
+            <th>Borrow Date</th>
+            <th>Due Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (loan of loans(); track loan._id) {
+
+            <tr>
+
+              <td>
+                {{ loan.memberId?.name || 'Unknown Member' }}
+              </td>
+
+              <td>
+                {{ loan.memberId?.email || '-' }}
+              </td>
+
+              <td>
+                {{ loan.bookId?.title || 'Book unavailable' }}
+              </td>
+
+              <td>
+                {{ loan.bookId?.isbn || '-' }}
+              </td>
+
+              <td>
+                {{ loan.borrowDate | date:'dd MMM yyyy' }}
+              </td>
+
+              <td>
+                {{ loan.dueDate | date:'dd MMM yyyy' }}
+              </td>
+
+              <td>
+                {{ loan.returnDate
+                  ? (loan.returnDate | date:'dd MMM yyyy')
+                  : '-' }}
+              </td>
+
+              <td>
+
+                @if (loan.status === 'returned') {
+
+                  <span class="status returned">
+                    Returned
+                  </span>
+
+                } @else if (loan.isOverdue) {
+
+                  <span class="status overdue">
+                    Overdue
+                  </span>
+
+                } @else {
+
+                  <span class="status active">
+                    Active
+                  </span>
+
+                }
+
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  }
+
+  <!-- Pagination -->
+
+  @if (!isLoading() && !errorMessage()) {
+
+    <div class="pagination">
+
+      <p>
+        Total Loans: {{ pagination().totalLoans }}
+      </p>
+
+      @if (pagination().totalPages > 0) {
+
+        <div class="pagination-controls">
+
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="pagination().currentPage <= 1">
+            Previous
+          </button>
+
+          <span>
+            Page {{ pagination().currentPage }}
+            of {{ pagination().totalPages }}
+          </span>
+
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="pagination().currentPage >= pagination().totalPages">
+            Next
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>

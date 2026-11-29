@@ -1,0 +1,371 @@
+<div class="book-page">
+
+  <!-- Page Header -->
+
+  <div class="page-header">
+
+    <h1>
+      {{ user()?.role === 'librarian'
+        ? 'Manage Books'
+        : 'Browse Books' }}
+    </h1>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        (click)="loadBooks()"
+        [disabled]="
+          isLoading() ||
+          deletingId() !== null ||
+          borrowingId() !== null
+        ">
+        Refresh
+      </button>
+
+      @if (user()?.role === 'librarian') {
+
+        <a
+          class="add-button"
+          routerLink="/librarian/books/create">
+          + Add Book
+        </a>
+
+      }
+
+    </div>
+
+  </div>
+
+  <!-- Member Borrowing Summary -->
+
+  @if (
+    user()?.role === 'member' &&
+    !isLoading() &&
+    !errorMessage()
+  ) {
+
+    <div class="borrow-summary">
+
+      <div class="summary-card">
+        <h3>Borrowing Limit</h3>
+        <h2>{{ maxBorrowLimit }}</h2>
+      </div>
+
+      <div class="summary-card">
+        <h3>Active Loans</h3>
+        <h2>{{ activeLoanCount() }}</h2>
+      </div>
+
+      <div class="summary-card">
+        <h3>Remaining Limit</h3>
+        <h2>{{ remainingLimit() }}</h2>
+      </div>
+
+    </div>
+
+    @if (!user()?.isActive) {
+
+      <p class="warning-message">
+        Your membership is inactive.
+        You cannot borrow new books.
+      </p>
+
+    } @else if (remainingLimit() === 0) {
+
+      <p class="warning-message">
+        Maximum borrowing limit reached.
+        Please return a book before borrowing another.
+      </p>
+
+    }
+
+  }
+
+  <!-- Search and Filters -->
+
+  <div class="filters">
+
+    <input
+      type="text"
+      [(ngModel)]="search"
+      placeholder="Search title, author or ISBN"
+      aria-label="Search books"
+      (keyup.enter)="applyFilters()"
+      [disabled]="
+        isLoading() ||
+        deletingId() !== null ||
+        borrowingId() !== null
+      ">
+
+    <input
+      type="text"
+      [(ngModel)]="category"
+      placeholder="Enter category"
+      aria-label="Book category"
+      [disabled]="
+        isLoading() ||
+        deletingId() !== null ||
+        borrowingId() !== null
+      ">
+
+    <select
+      [(ngModel)]="available"
+      aria-label="Availability"
+      [disabled]="
+        isLoading() ||
+        deletingId() !== null ||
+        borrowingId() !== null
+      ">
+
+      <option value="">All Books</option>
+      <option value="true">Available</option>
+      <option value="false">Unavailable</option>
+
+    </select>
+
+    <select
+      [(ngModel)]="limit"
+      (ngModelChange)="applyFilters()"
+      aria-label="Books per page"
+      [disabled]="
+        isLoading() ||
+        deletingId() !== null ||
+        borrowingId() !== null
+      ">
+
+      <option [ngValue]="2">2 per page</option>
+      <option [ngValue]="5">5 per page</option>
+      <option [ngValue]="10">10 per page</option>
+      <option [ngValue]="20">20 per page</option>
+
+    </select>
+
+    <button
+      type="button"
+      (click)="applyFilters()"
+      [disabled]="
+        isLoading() ||
+        deletingId() !== null ||
+        borrowingId() !== null
+      ">
+      Search
+    </button>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="resetFilters()"
+      [disabled]="
+        isLoading() ||
+        deletingId() !== null ||
+        borrowingId() !== null
+      ">
+      Reset
+    </button>
+
+  </div>
+
+  <!-- Success and Error Messages -->
+
+  @if (successMessage()) {
+
+    <p class="success-message" role="status">
+      {{ successMessage() }}
+    </p>
+
+  }
+
+  @if (actionError()) {
+
+    <p class="error-message" role="alert">
+      {{ actionError() }}
+    </p>
+
+  }
+
+  <!-- Book Table -->
+
+  @if (isLoading()) {
+
+    <p class="loading">Loading books...</p>
+
+  } @else if (errorMessage()) {
+
+    <p class="error">{{ errorMessage() }}</p>
+
+  } @else if (books().length === 0) {
+
+    <p class="empty">No books found.</p>
+
+  } @else {
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>ISBN</th>
+            <th>Category</th>
+            <th>Total Copies</th>
+            <th>Available Copies</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (book of books(); track book._id) {
+
+            <tr>
+
+              <td>{{ book.title }}</td>
+
+              <td>{{ book.author }}</td>
+
+              <td>{{ book.isbn }}</td>
+
+              <td>{{ book.category }}</td>
+
+              <td>{{ book.totalCopies }}</td>
+
+              <td>{{ book.availableCopies }}</td>
+
+              <td>
+
+                <span
+                  class="status"
+                  [class.available]="book.availableCopies > 0"
+                  [class.unavailable]="book.availableCopies === 0">
+
+                  {{ book.availableCopies > 0
+                    ? 'Available'
+                    : 'Unavailable' }}
+
+                </span>
+
+              </td>
+
+              <!-- Role-Based Actions -->
+
+              <td>
+
+                @if (user()?.role === 'librarian') {
+
+                  <div class="row-actions">
+
+                    <a
+                      class="edit-button"
+                      [routerLink]="[
+                        '/librarian/books',
+                        book._id,
+                        'edit'
+                      ]">
+                      Edit
+                    </a>
+
+                    <button
+                      type="button"
+                      class="delete-button"
+                      (click)="deleteBook(book)"
+                      [disabled]="
+                        book.totalCopies > book.availableCopies ||
+                        deletingId() !== null
+                      "
+                      [title]="
+                        book.totalCopies > book.availableCopies
+                          ? 'Cannot delete a book with borrowed copies'
+                          : 'Delete book'
+                      ">
+
+                      {{ deletingId() === book._id
+                        ? 'Deleting...'
+                        : 'Delete' }}
+
+                    </button>
+
+                  </div>
+
+                } @else if (user()?.role === 'member') {
+
+                  <button
+                    type="button"
+                    class="borrow-button"
+                    [class.borrowed-button]="isBorrowed(book._id)"
+                    (click)="borrowBook(book)"
+                    [disabled]="!canBorrow(book)">
+
+                    {{ getBorrowButtonText(book) }}
+
+                  </button>
+
+                }
+
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  }
+
+  <!-- Pagination -->
+
+  @if (!isLoading() && !errorMessage()) {
+
+    <div class="pagination">
+
+      <p>Total Books: {{ pagination().totalBooks }}</p>
+
+      @if (pagination().totalPages > 0) {
+
+        <div class="pagination-controls">
+
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="
+              pagination().currentPage <= 1 ||
+              deletingId() !== null ||
+              borrowingId() !== null
+            ">
+            Previous
+          </button>
+
+          <span>
+            Page {{ pagination().currentPage }}
+            of {{ pagination().totalPages }}
+          </span>
+
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="
+              pagination().currentPage >= pagination().totalPages ||
+              deletingId() !== null ||
+              borrowingId() !== null
+            ">
+            Next
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>

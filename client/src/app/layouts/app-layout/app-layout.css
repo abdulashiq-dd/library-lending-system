@@ -1,0 +1,78 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.layout {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-panel {
+  width: 240px;
+  flex-shrink: 0;
+  background-color: #1e293b;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  background-color: #f8fafc;
+}
+
+.mobile-navigation {
+  display: none;
+}
+
+.menu-button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Tablet and Mobile */
+
+@media (max-width: 900px) {
+
+  .mobile-navigation {
+    display: flex;
+    padding: 12px 16px;
+    background-color: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar-panel {
+    display: none;
+    width: 100%;
+  }
+
+  .sidebar-panel.mobile-open {
+    display: block;
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+}
+
+/* Small Mobile */
+
+@media (max-width: 480px) {
+
+  .content {
+    padding: 12px;
+  }
+
+}

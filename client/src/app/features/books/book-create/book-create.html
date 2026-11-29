@@ -1,0 +1,94 @@
+<div class="book-create">
+  <h1>{{ isEditMode ? 'Edit Book' : 'Add New Book' }}</h1>
+
+  <p>
+    {{ isEditMode ? 'Update the existing book details.' : 'Enter the book details below.' }}
+  </p>
+
+  <form [formGroup]="bookForm" (ngSubmit)="onSubmit()">
+    @if (isLoadingBook()) {
+      <p>Loading book details...</p>
+    } @else if (!bookLoaded()) {
+      <p class="error">{{ errorMessage() }}</p>
+
+      <a routerLink="/librarian/books">Back to Books</a>
+    } @else {
+      <div class="form-group">
+        <label for="title">Book Title</label>
+
+        <input id="title" type="text" formControlName="title" placeholder="Enter book title" />
+
+        @if (bookForm.controls.title.touched && bookForm.controls.title.invalid) {
+          <small>Book title is required.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="author">Author</label>
+
+        <input id="author" type="text" formControlName="author" placeholder="Enter author name" />
+
+        @if (bookForm.controls.author.touched && bookForm.controls.author.invalid) {
+          <small>Author name is required.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="isbn">ISBN</label>
+
+        <input
+          id="isbn"
+          type="text"
+          formControlName="isbn"
+          placeholder="Enter ISBN-10 or ISBN-13"
+        />
+
+        @if (bookForm.controls.isbn.touched && bookForm.controls.isbn.invalid) {
+          <small>Enter a valid ISBN format without hyphens.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category</label>
+
+        <input id="category" type="text" formControlName="category" placeholder="Enter category" />
+
+        @if (bookForm.controls.category.touched && bookForm.controls.category.invalid) {
+          <small>Category is required.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="totalCopies">Total Copies</label>
+
+        <input id="totalCopies" type="number" min="0" step="1" formControlName="totalCopies" />
+
+        @if (bookForm.controls.totalCopies.touched && bookForm.controls.totalCopies.invalid) {
+          <small>Enter a non-negative whole number.</small>
+        }
+
+        @if (isEditMode) {
+          <p>Currently borrowed copies: {{ borrowedCopies() }}</p>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="error" role="alert">
+          {{ errorMessage() }}
+        </p>
+      }
+
+      <div class="form-actions">
+        <a routerLink="/librarian/books"> Cancel </a>
+
+        <button type="submit" [disabled]="isLoading() || !bookLoaded()">
+          @if (isLoading()) {
+            Saving...
+          } @else {
+            {{ isEditMode ? 'Update Book' : 'Add Book' }}
+          }
+        </button>
+      </div>
+    }
+  </form>
+</div>

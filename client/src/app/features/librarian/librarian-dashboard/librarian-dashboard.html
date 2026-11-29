@@ -1,9 +1,90 @@
-<h1>{{ title }}</h1>
+<div class="dashboard">
 
-<p>Welcome to the Library Management System.</p>
+  <div class="page-header">
 
-<p>You are logged in as a Librarian.</p>
+    <div>
+      <h1>Welcome, {{ user()?.name }}!</h1>
+      <p>Here is your library management overview.</p>
+    </div>
 
-<button type="button" (click)="onLogout()">
-  Logout
-</button>
+    <button
+      type="button"
+      (click)="loadDashboard()"
+      [disabled]="isLoading()">
+      Refresh
+    </button>
+
+  </div>
+
+  @if (isLoading()) {
+
+    <p>Loading dashboard...</p>
+
+  } @else if (errorMessage()) {
+
+    <p class="error">{{ errorMessage() }}</p>
+
+  } @else {
+
+    <div class="stats-grid">
+
+      <div class="stat-card blue">
+        <h3>Total Book Titles</h3>
+        <h2>{{ totalBooks() }}</h2>
+      </div>
+
+      <div class="stat-card purple">
+        <h3>Total Members</h3>
+        <h2>{{ totalMembers() }}</h2>
+      </div>
+
+      <div class="stat-card green">
+        <h3>Active Loans</h3>
+        <h2>{{ activeLoans() }}</h2>
+      </div>
+
+      <div class="stat-card red">
+        <h3>Overdue Loans</h3>
+        <h2>{{ overdueLoans() }}</h2>
+      </div>
+
+    </div>
+
+    @if (overdueLoans() > 0) {
+
+      <p class="warning">
+        There are {{ overdueLoans() }} overdue loan(s)
+        requiring attention.
+      </p>
+
+    }
+
+  }
+
+  <div class="quick-actions">
+
+    <h2>Quick Actions</h2>
+
+    <div class="action-links">
+
+      <a routerLink="/librarian/books/create">
+        Add Book
+      </a>
+
+      <a routerLink="/librarian/books">
+        Manage Books
+      </a>
+
+      <a routerLink="/librarian/loans">
+        Manage Loans
+      </a>
+
+      <a routerLink="/librarian/members">
+        Manage Members
+      </a>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,32 @@
+<header class="navbar">
+
+  <div class="brand">
+    Library Book Lending System
+  </div>
+
+  <div class="user-section">
+
+    <div class="user-info">
+
+      <span class="user-name">
+        {{ user()?.name }}
+      </span>
+
+      <span class="user-role">
+        {{ user()?.role }}
+      </span>
+
+    </div>
+
+    <button
+      type="button"
+      class="logout-button"
+      (click)="onLogout()">
+
+      Logout
+
+    </button>
+
+  </div>
+
+</header>
